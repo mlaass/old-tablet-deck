@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Deck</title>
+<style>
+/* Plain CSS that Safari 9 understands: no grid, no variables, no flex gap. */
+html,body{margin:0;padding:0;background:#16191d;color:#e8ecef;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+.bar{padding:10px 14px;font-size:14px;color:#9aa4ad;overflow:hidden}
+.bar b{color:#e8ecef}
+.bar .r{float:right}
+.grid{padding:4px 8px;overflow:hidden}
+.k{float:left;padding:6px;box-sizing:border-box;-webkit-box-sizing:border-box}
+.k a{display:block;height:92px;border-radius:12px;background:#262b31;color:#e8ecef;text-decoration:none;text-align:center;font-size:14px;line-height:18px;padding-top:22px;box-sizing:border-box;-webkit-box-sizing:border-box;border:1px solid #333a41}
+.k a span{display:block;font-size:26px;line-height:30px;margin-bottom:4px;font-weight:600}
+.k a.ok{background:#0f766e;border-color:#14a396}
+.k a.err{background:#a32121;border-color:#d03a3a}
+.msg{padding:10px 14px;font-size:14px;color:#c5ccd2}
+</style>
+</head>
+<body>
+<div class="bar"><b id="title">Deck</b> &middot; <span id="state">loading</span><span class="r" id="clock"></span></div>
+<div class="grid" id="grid"></div>
+<div class="msg" id="msg"></div>
+<script>
+// ES5 only. No fetch, no arrow functions, no let/const, no template strings: this has to run on iOS 9 Safari.
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function tick() { var d = new Date(); $('clock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  tick(); setInterval(tick, 10000);
+
+  var m = /[?&]t=([^&]+)/.exec(location.search);
+  var token = m ? m[1] : '';
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function req(method, path, done) {
+    var x = new XMLHttpRequest();
+    x.open(method, path + (path.indexOf('?') < 0 ? '?' : '&') + 't=' + token, true);
+    x.onreadystatechange = function () { if (x.readyState === 4) { done(x.status, x.responseText); } };
+    x.send(null);
+  }
+
+  function flash(el, cls) {
+    var base = el.className;
+    el.className = cls;
+    setTimeout(function () { el.className = base; }, 400);
+  }
+
+  function press(ev) {
+    if (ev && ev.preventDefault) { ev.preventDefault(); }
+    var el = this;
+    req('POST', '/press?id=' + encodeURIComponent(el.getAttribute('data-id')), function (st) {
+      flash(el, st === 200 ? 'ok' : 'err');
+      if (st !== 200) { $('msg').innerHTML = 'That button failed (HTTP ' + st + '). See the server window.'; }
+    });
+    return false;
+  }
+
+  req('GET', '/deck', function (st, body) {
+    if (st !== 200) {
+      $('state').innerHTML = 'not connected';
+      $('msg').innerHTML = st === 403 ? 'Wrong or missing token: open the exact URL the server printed.' : 'Server not reachable.';
+      return;
+    }
+    var d = JSON.parse(body), html = '', w = (100 / (d.columns || 5)) + '%';
+    $('title').innerHTML = esc(d.title);
+    $('state').innerHTML = 'connected';
+    for (var i = 0; i < d.buttons.length; i++) {
+      var b = d.buttons[i];
+      html += '<div class="k" style="width:' + w + '"><a href="#" data-id="' + esc(b.id) + '"><span>' +
+              esc(b.label) + '</span>' + esc(b.sub) + '</a></div>';
+    }
+    $('grid').innerHTML = html;
+    var keys = document.querySelectorAll('.k a');
+    for (var j = 0; j < keys.length; j++) { keys[j].onclick = press; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "title": "My deck",
+  "columns": 5,
+  "buttons": [
+    {"id": "notepad",  "label": "TXT",  "sub": "Notepad",     "cmd": ["notepad.exe"]},
+    {"id": "calc",     "label": "=",    "sub": "Calculator",  "cmd": ["calc.exe"]},
+    {"id": "snip",     "label": "SNIP", "sub": "screenshot",  "cmd": ["explorer.exe", "ms-screenclip:"]},
+    {"id": "lock",     "label": "LOCK", "sub": "lock PC",     "cmd": ["rundll32.exe", "user32.dll,LockWorkStation"]},
+    {"id": "browser",  "label": "WWW",  "sub": "browser",     "cmd": ["explorer.exe", "https://example.com"]},
+    {"id": "hello",    "label": "HI",   "sub": "test button", "cmd": ["python", "-c", "print('button pressed')"]}
+  ]
+}
