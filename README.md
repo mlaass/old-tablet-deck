@@ -43,9 +43,9 @@ Turn the tablet's Auto-Lock off (or use Guided Access) so the deck stays on.
 
 ## Limits
 This is the do-it-yourself version: buttons run programs and commands. It doesn't do mic mute with a live state light,
-per-app volume sliders or OBS scenes out of the box. Those are what **[DrawerDeck](https://drawerdeck.netlify.app/?ref=github)**
+per-app volume sliders or OBS scenes out of the box. Those are what **[DrawerDeck](https://drawerdeck.netlify.app/?utm_source=github-own&utm_medium=content&utm_campaign=021-drawerdeck-windows-waitlist)**
 is building as a Windows app for old tablets (free, with a $5 one-time Pro planned). There's a beta list on the site, and a guide to
-[which old iPad runs which deck app](https://drawerdeck.netlify.app/old-ipad-control-deck-windows.html?ref=github).
+[which old iPad runs which deck app](https://drawerdeck.netlify.app/old-ipad-control-deck-windows.html?utm_source=github-own&utm_medium=content&utm_campaign=021-drawerdeck-windows-waitlist).
 
 ## Licence
 MIT. Made by Top Focus LLC.
